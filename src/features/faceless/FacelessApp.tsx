@@ -36,9 +36,19 @@ type Screen =
 
 type Overlay = { name: 'sticker'; id: string } | { name: 'challenge'; run: Run } | { name: 'card'; run: Run } | null;
 
-function firstScreen(): Screen {
+/** The duel in the address, if there is one. */
+function linkedDuel(): Duel | null {
   const code = new URLSearchParams(window.location.search).get(DUEL_PARAM);
-  const duel = code && decodeDuel(code);
+  return code ? decodeDuel(code) : null;
+}
+
+/** Leave any other query alone: it is not ours. */
+function dropLink(): void {
+  if (linkedDuel()) window.history.replaceState(null, '', window.location.pathname.replace(/\/b$/, '/'));
+}
+
+function firstScreen(): Screen {
+  const duel = linkedDuel();
   if (!duel) return { name: 'home' };
   trackEvent('challenge_landed', { sport: duel.sport });
   return { name: 'duel', setup: { seed: duel.seed, sport: duel.sport, duel } };
@@ -56,13 +66,21 @@ export default function FacelessApp() {
   const goHome = useCallback(() => {
     setOverlay(null);
     setScreen({ name: 'home' });
-    if (window.location.search) window.history.replaceState(null, '', window.location.pathname.replace(/\/b$/, '/'));
   }, []);
-  useBackButton(screen.name !== 'home', () => {
+  const atHome = screen.name === 'home';
+  useBackButton(!atHome, () => {
     if (!overlay) goHome();
     setOverlay(null);
     return !!overlay;
   });
+
+  // Once home, the address no longer needs the duel. Going home can also step back to the page the link opened.
+  useEffect(() => {
+    if (!atHome) return;
+    dropLink();
+    window.addEventListener('popstate', dropLink);
+    return () => window.removeEventListener('popstate', dropLink);
+  }, [atHome]);
 
   const openSticker = useCallback((id: string) => setOverlay({ name: 'sticker', id }), []);
   const close = useCallback(() => setOverlay(null), []);
