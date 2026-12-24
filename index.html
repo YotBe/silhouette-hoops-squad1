@@ -2,39 +2,46 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no, maximum-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>FACELESS: name the player in 60 seconds</title>
+    <meta name="description" content="236 NBA and football players, no faces. Name as many as you can in 60 seconds, then send it to the friend who thinks they know ball." />
+
+    <script>
+      // Links handed out by the first game still open it.
+      (function (query) {
+        if (/^\/classic/.test(location.pathname) || /[?&](challenge|c|k|r)=/.test(query)) location.replace('/classic.html' + query);
+      })(location.search);
+    </script>
+
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/features/faceless/styles/fonts/anybody-latin.woff2" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/icons/faceless-192.png" type="image/png" sizes="192x192" />
+    <link rel="apple-touch-icon" href="/icons/faceless-180.png" />
+    <link rel="manifest" href="/manifest.json" />
+
+    <meta name="theme-color" content="#17120f" />
+    <meta name="format-detection" content="telephone=no" />
+    <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="mobile-web-app-capable" content="yes" />
-    <meta name="theme-color" content="#3b82f6" />
-    <meta name="format-detection" content="telephone=no" />
-    <meta name="apple-mobile-web-app-title" content="WHO IS IT?" />
-    <link rel="apple-touch-icon" href="/icons/icon.svg" />
-
-    <title>WHO IS IT? —  Guess The Player</title>
-    <meta name="description" content="NBA players in disguise. Can you spot them?">
-    <meta name="author" content="WHO IS IT?" />
+    <meta name="apple-mobile-web-app-title" content="FACELESS" />
 
     <meta property="og:type" content="website" />
-    
-    
-    <meta property="og:image" content="https://storage.googleapis.com/gpt-engineer-file-uploads/jbpg5FsVbiViwQNapLoqzJNDFfE3/social-images/social-1773102647633-Gemini_Generated_Image_8gpfv78gpfv78gpf.webp">
-
+    <meta property="og:site_name" content="FACELESS" />
+    <meta property="og:title" content="You don’t know ball." />
+    <meta property="og:description" content="236 NBA and football players, no faces. 60 seconds. Prove it." />
+    <meta property="og:image" content="https://silhouette-hoops-squad1.vercel.app/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <!-- twitter:site intentionally unset: add your own @handle here to get
-         attribution on every unfurl. It previously pointed at an unrelated account. -->
-    
-    
-    <meta name="twitter:image" content="https://storage.googleapis.com/gpt-engineer-file-uploads/jbpg5FsVbiViwQNapLoqzJNDFfE3/social-images/social-1773102647633-Gemini_Generated_Image_8gpfv78gpfv78gpf.webp">
-    <link rel="manifest" href="/manifest.json" />
-    <meta property="og:title" content="WHO IS IT? —  Guess The Player">
-  <meta name="twitter:title" content="WHO IS IT? —  Guess The Player">
-  <meta property="og:description" content="NBA players in disguise. Can you spot them?">
-  <meta name="twitter:description" content="NBA players in disguise. Can you spot them?">
-</head>
+    <style>
+      html { background: #17120f; }
+    </style>
+  </head>
 
   <body>
     <div id="root"></div>
+    <noscript>FACELESS is a game, so it needs JavaScript.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

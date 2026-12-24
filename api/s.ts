@@ -106,7 +106,7 @@ export function buildAppTarget(kind: string, code: string, ref: string): string 
   if (ref) params.set('r', ref);
   params.set('k', kind);
   const query = params.toString();
-  return query ? `/?${query}` : '/';
+  return query ? `/classic?${query}` : '/classic';
 }
 
 function renderPage(preview: Preview, target: string, canonical: string): string {

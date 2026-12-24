@@ -1,18 +1,20 @@
-const CACHE_VERSION = 'sg-v4';
+const CACHE_VERSION = 'sg-v5';
 const SHELL_CACHE   = `${CACHE_VERSION}-shell`;
-const VIDEO_CACHE   = `${CACHE_VERSION}-video`;
+const VIDEO_CACHE   = 'sg-v4-video'; // Clips have not changed; keep what people already have.
 const IMAGE_CACHE   = `${CACHE_VERSION}-image`;
 const FONT_CACHE    = `${CACHE_VERSION}-font`;
 
-// App shell — pre-cached on install (cache-first forever)
+// Pages that work offline. Anything after the "?" is read by the page itself.
+const PAGES = ['/', '/classic'];
+
 const SHELL_ASSETS = [
-  '/',
   '/manifest.json',
   '/favicon.ico',
-  '/icons/icon.svg',
+  '/icons/faceless-192.png',
 ];
 
-// Local videos — pre-cached on install so they work offline
+// Clips for the first game (/classic). About 45 MB, so they are only fetched
+// once that game asks for them.
 const VIDEO_ASSETS = [
   '/videos/curry.mp4',
   '/videos/kyrie.mp4',
@@ -24,17 +26,28 @@ const VIDEO_ASSETS = [
   '/videos/deni.mp4',
 ];
 
-// ── Install: pre-cache shell + videos ─────────────────────────────────────────
+// ── Install: the front page and every file it loads ──────────────────────────
 self.addEventListener('install', (event) => {
-  event.waitUntil(
-    Promise.all([
-      caches.open(SHELL_CACHE).then((c) => c.addAll(SHELL_ASSETS)),
-      caches.open(VIDEO_CACHE).then((c) =>
-        Promise.allSettled(VIDEO_ASSETS.map((url) => c.add(url)))
-      ),
-    ])
-  );
+  event.waitUntil(precache());
   self.skipWaiting();
+});
+
+async function precache() {
+  const cache = await caches.open(SHELL_CACHE);
+  const page = await fetch('/', { cache: 'reload' });
+  const html = await page.clone().text();
+  await cache.put('/', page);
+  const files = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1]);
+  await Promise.allSettled([...files, ...SHELL_ASSETS].map((file) => cache.add(file)));
+}
+
+self.addEventListener('message', (event) => {
+  if (event.data !== 'cache-videos') return;
+  event.waitUntil(
+    caches.open(VIDEO_CACHE).then((cache) =>
+      Promise.allSettled(VIDEO_ASSETS.map(async (url) => (await cache.match(url)) || cache.add(url)))
+    )
+  );
 });
 
 // ── Activate: evict old caches ────────────────────────────────────────────────
@@ -59,9 +72,9 @@ self.addEventListener('fetch', (event) => {
   if (url.hostname.includes('supabase.co')) return;
   if (url.hostname.includes('anthropic.com')) return;
 
-  // ── Local videos: cache-first (pre-cached on install) ───────────────────
+  // ── Local videos: the saved copy if there is one, else straight from the network ──
   if (url.origin === self.location.origin && /\.(mp4|mov|webm)(\?|$)/.test(url.pathname)) {
-    event.respondWith(cacheFirst(request, VIDEO_CACHE));
+    event.respondWith(caches.match(request.url).then((saved) => saved ?? fetch(request)));
     return;
   }
 
@@ -132,13 +145,17 @@ async function staleWhileRevalidate(request, cacheName) {
 }
 
 async function networkFirstHTML(request) {
+  const { origin, pathname } = new URL(request.url);
+  const page = origin === self.location.origin && PAGES.includes(pathname) ? pathname : null;
   try {
     const response = await fetch(request);
-    const cache = await caches.open(SHELL_CACHE);
-    cache.put(request, response.clone());
+    if (page && response.ok) {
+      const cache = await caches.open(SHELL_CACHE);
+      cache.put(page, response.clone());
+    }
     return response;
   } catch {
-    const cached = await caches.match(request);
+    const cached = await caches.match(page ?? '/');
     return cached ?? (await caches.match('/')) ?? new Response('Offline', { status: 503 });
   }
 }
