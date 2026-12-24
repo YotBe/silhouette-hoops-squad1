@@ -51,9 +51,11 @@ function castFor(sport: Sport, cycle: number): Record<QuestionType, Player[]> {
 export function dailyQuestions(key: string, sport: SportFilter): Question[] {
   const day = daysBetween(DAILY.firstDay, key);
   const cycle = Math.floor(day / DAILY_CYCLE);
+  // Half a cycle apart, so playing the mixed daily never spoils the other two.
+  const slot = (day - cycle * DAILY_CYCLE + (sport === 'both' ? DAILY_CYCLE / 2 : 0)) % DAILY_CYCLE;
   return DAILY.order.map((type, round) => {
     const s: Sport = sport !== 'both' ? sport : (((round + day) % 2) + 2) % 2 === 0 ? 'nba' : 'football';
-    const player = castFor(s, cycle)[type][day - cycle * DAILY_CYCLE];
+    const player = castFor(s, cycle)[type][slot];
     return buildQuestion(createRng(`daily:${key}:${sport}:${round}`), player, type, 2);
   });
 }

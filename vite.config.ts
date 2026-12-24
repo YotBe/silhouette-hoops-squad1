@@ -20,6 +20,7 @@ export default defineConfig(({ mode }) => ({
         main: path.resolve(__dirname, "index.html"),
         classic: path.resolve(__dirname, "classic.html"),
       },
+      output: { manualChunks: { react: ["react", "react-dom"] } },
     },
   },
   resolve: {

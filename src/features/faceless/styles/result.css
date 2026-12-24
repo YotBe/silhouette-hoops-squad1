@@ -161,7 +161,7 @@
 .row-item[data-tag='gold'] span { background: var(--sun); color: var(--ink); }
 
 .rain {
-  position: absolute;
+  position: fixed;
   inset: 0;
   z-index: 8;
   overflow: hidden;
@@ -411,6 +411,16 @@
 
 .daily-next .slab {
   min-height: clamp(46px, 8dvh, 60px);
+}
+
+/* One row of answers leaves one row for this. */
+.answers[data-columns='4'] ~ .daily-next {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(180px, 30%);
+  padding: 8px 8px 8px 14px;
+}
+
+.answers[data-columns='4'] ~ .daily-next .slab {
+  min-height: 0;
 }
 
 .daily-next p {

@@ -37,9 +37,14 @@ async function precache() {
   const page = await fetch('/', { cache: 'reload' });
   const html = await page.clone().text();
   await cache.put('/', page);
-  const files = [...html.matchAll(/(?:src|href)="(\/assets\/[^"]+)"/g)].map((m) => m[1]);
+  const files = assetsIn(html);
   await Promise.allSettled([...files, ...SHELL_ASSETS].map((file) => cache.add(file)));
+  // The stylesheet names the fonts.
+  const styles = await Promise.all(files.filter((f) => f.endsWith('.css')).map(async (f) => (await cache.match(f))?.text() ?? ''));
+  await Promise.allSettled(assetsIn(styles.join()).filter((f) => !files.includes(f)).map((file) => cache.add(file)));
 }
+
+const assetsIn = (text) => [...new Set(text.match(/\/assets\/[\w.-]+/g))];
 
 self.addEventListener('message', (event) => {
   if (event.data !== 'cache-videos') return;
@@ -119,12 +124,15 @@ self.addEventListener('fetch', (event) => {
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
 async function cacheFirst(request, cacheName) {
-  const cache = await caches.open(cacheName);
-  const cached = await cache.match(request);
+  // Any cache will do: the shell's own font was stored with the shell.
+  const cached = await caches.match(request);
   if (cached) return cached;
   try {
     const response = await fetch(request);
-    if (response.ok) cache.put(request, response.clone());
+    if (response.ok) {
+      const cache = await caches.open(cacheName);
+      cache.put(request, response.clone());
+    }
     return response;
   } catch (e) {
     return new Response('Offline', { status: 503 });

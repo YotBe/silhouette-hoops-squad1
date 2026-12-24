@@ -175,6 +175,7 @@
 
 .clue {
   position: relative;
+  container-type: size;
   display: grid;
   place-items: center;
   width: 100%;
@@ -193,12 +194,12 @@
    the compositor can do on its own. */
 .scan {
   position: relative;
-  height: 100%;
+  width: min(100cqw, 100cqh * 442 / 512);
   aspect-ratio: 442 / 512;
-  max-width: 100%;
 }
 
 [data-type='shirt'] .scan {
+  width: min(100cqw, 100cqh * 442 / 472);
   aspect-ratio: 442 / 472;
 }
 

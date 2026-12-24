@@ -21,13 +21,19 @@ interface Props {
 
 const SPORT_LINE = { both: 'NBA and football', nba: 'NBA only', football: 'Football only' };
 
+function seriesLine({ name, wins, losses }: Duel): string {
+  if (wins + losses === 0) return '';
+  if (wins === losses) return `Tied at ${wins}–${losses}.`;
+  return wins > losses ? `${name} leads ${wins}–${losses}.` : `You lead ${losses}–${wins}.`;
+}
+
 /** What a friend sees when they open a challenge. */
 export function DuelIntro({ duel, state, result, onAccept, onNewRun, onHome }: Props) {
   const [ref, box] = useBox<HTMLDivElement>();
   const score = duelScore(duel);
-  const { wins, losses, name } = duel;
+  const { name } = duel;
   const max = Math.min(130, box.h * 0.18);
-  const series = wins + losses > 0;
+  const series = seriesLine(duel);
 
   const headline: Record<Props['state'], [string, string]> = {
     open: [name, series ? 'wants more.' : 'says you don’t know ball.'],
@@ -60,7 +66,8 @@ export function DuelIntro({ duel, state, result, onAccept, onNewRun, onHome }: P
           </div>
           <p>
             Rated {rating(score)}. {SPORT_LINE[duel.sport]}.
-            {series && ` Series: ${name} ${wins}, you ${losses}.`}
+            {series && <br />}
+            {series}
           </p>
         </div>
       </section>

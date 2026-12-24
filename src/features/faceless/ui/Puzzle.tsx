@@ -41,16 +41,18 @@ const ClubShirt = memo(function ClubShirt({ team, size }: { team: TeamId; size: 
 const GAP = 10;
 const LABEL = 22;
 
-/** The number of columns that lets the shirts be as large as possible. */
+/** As few rows as possible without making the shirts noticeably smaller. */
 function layoutPath(count: number, aspect: number, w: number, h: number): { columns: number; cell: number; shirt: number } {
-  return [2, 3, 4, 5]
+  const options = [2, 3, 4, 5, 6, 7, 8]
+    .filter(columns => columns <= Math.max(2, count))
     .map(columns => {
       const rows = Math.ceil(count / columns);
       const cell = Math.min(170, (w - (columns - 1) * GAP) / columns);
       const shirt = Math.min(150, (cell * 0.92) / aspect, (h - (rows - 1) * GAP) / rows - LABEL);
       return { columns, cell, shirt: Math.max(24, shirt) };
-    })
-    .reduce((best, x) => (x.shirt > best.shirt + 1 ? x : best));
+    });
+  const largest = Math.max(...options.map(o => o.shirt));
+  return options.reverse().find(o => o.shirt >= largest * 0.9)!;
 }
 
 function Path({ teams, box, step }: { teams: TeamId[]; box: Box; step: number }) {

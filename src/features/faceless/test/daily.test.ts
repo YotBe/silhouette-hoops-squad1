@@ -30,6 +30,13 @@ describe('daily', () => {
     }
   });
 
+  it('deals different players to the three dailies of a day', () => {
+    for (let day = 0; day < DAILY_CYCLE * 3; day++) {
+      const ids = (['both', 'nba', 'football'] as const).flatMap(sport => dailyQuestions(addDays(day), sport).map(q => q.player.id));
+      expect(new Set(ids).size).toBe(15);
+    }
+  });
+
   it('still works on a clock that is set before launch', () => {
     expect(dailyQuestions('2026-11-02', 'both')).toHaveLength(5);
     expect(dailyNumber('2026-11-02')).toBe(1);
