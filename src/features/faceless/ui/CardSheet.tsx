@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { Run } from '../game/run';
-import { useKeys } from '../hooks/useKeys';
+import { useSheet } from '../hooks/useSheet';
 import { drawCard } from '../share/card';
 import { canShareFiles, shareImage, siteOrigin } from '../share/links';
 import { CloseIcon } from './Icons';
@@ -9,7 +9,7 @@ import { CloseIcon } from './Icons';
 export function CardSheet({ run, onClose }: { run: Run; onClose: () => void }) {
   const [card, setCard] = useState<{ blob: Blob; url: string } | null>(null);
   const [failed, setFailed] = useState(false);
-  useKeys(key => key === 'Escape' && (onClose(), true), true);
+  useSheet(onClose);
 
   useEffect(() => {
     let url = '';

@@ -5,7 +5,7 @@ import { formatScore } from '../game/format';
 import { duelFrom, type Run } from '../game/run';
 import { rating } from '../game/scoring';
 import { canShare, copyText, shareText, siteOrigin, whatsappUrl } from '../share/links';
-import { useKeys } from '../hooks/useKeys';
+import { useSheet } from '../hooks/useSheet';
 import { CloseIcon } from './Icons';
 
 interface Props {
@@ -31,7 +31,7 @@ export function ChallengeSheet({ run, name: saved, onSent, onPassPhone, onClose 
   const [status, setStatus] = useState('');
   const field = useRef<HTMLInputElement>(null);
   const clean = cleanName(name);
-  useKeys(key => key === 'Escape' && (onClose(), true), true);
+  useSheet(onClose);
 
   const named = (): boolean => {
     if (clean) return true;

@@ -5,7 +5,7 @@ import { fullName, kitOf, playerById, TEAMS } from '../data';
 import { sfx } from '../audio/sound';
 import { FOIL_AT, GOLD_AT } from '../game/config';
 import { gradeOf } from '../game/progress';
-import { useKeys } from '../hooks/useKeys';
+import { useSheet } from '../hooks/useSheet';
 import { FitLine } from './FitText';
 import { CloseIcon } from './Icons';
 
@@ -33,7 +33,7 @@ export function StickerView({ id, count, onClose }: Props) {
   const metal = grade === 'foil' || grade === 'gold';
 
   useEffect(() => sfx.slap(), [id]);
-  useKeys(key => key === 'Escape' && (onClose(), true), true);
+  useSheet(onClose);
 
   const tilt = (e: PointerEvent<HTMLElement>) => {
     const r = e.currentTarget.getBoundingClientRect();
