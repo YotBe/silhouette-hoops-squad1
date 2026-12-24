@@ -1,0 +1,695 @@
+/* ── Frame: score strip, stage, answers ── */
+.play {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--ink);
+}
+
+/* ── Score strip ── */
+.bug {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  height: calc(54px + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  background: var(--ink);
+  color: var(--cream);
+  font-feature-settings: 'tnum';
+}
+
+.bug-quit {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  color: rgb(246 240 227 / 0.55);
+  font-size: 15px;
+}
+
+.bug-side {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  padding: 0 14px;
+  transition: background 0.2s, color 0.2s;
+}
+
+.bug-me {
+  flex: 1;
+}
+
+.bug-side small {
+  overflow: hidden;
+  font-size: 11px;
+  line-height: 1.1;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  opacity: 0.75;
+}
+
+.bug-score {
+  font-size: 32px;
+  line-height: 1;
+  font-weight: 900;
+  font-stretch: 80%;
+}
+
+.bug:has(.bug-them) .bug-side {
+  flex: 1 1 0;
+}
+
+.bug:has(.bug-them) .bug-score {
+  font-size: 25px;
+}
+
+.bug[data-lead='me'] .bug-me:not(:nth-last-child(3)),
+.bug[data-lead='them'] .bug-them {
+  background: var(--cobalt);
+}
+
+.bug-clock {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 96px;
+  background: var(--cream);
+  color: var(--ink);
+  font-size: 32px;
+  line-height: 1;
+  font-weight: 900;
+  font-stretch: 80%;
+}
+
+.bug-clock em {
+  position: absolute;
+  top: 100%;
+  right: 12px;
+  z-index: 5;
+  margin-top: 10px;
+  padding: 7px 10px;
+  border-radius: 4px;
+  background: var(--tomato);
+  color: var(--ink);
+  font-size: 22px;
+  font-style: normal;
+  animation: drop 0.9s var(--out) both;
+}
+
+.bug[data-penalty] .bug-clock {
+  background: var(--tomato);
+}
+
+.bug[data-final] .bug-clock {
+  background: var(--tomato);
+}
+
+.bug-bar {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 4;
+  height: 5px;
+  background: var(--sun);
+  transform-origin: 0 50%;
+}
+
+.bug[data-final] .bug-bar {
+  background: var(--tomato);
+}
+
+/* ── Stage ── */
+.stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--under, var(--ink));
+  color: var(--type);
+  touch-action: manipulation;
+}
+
+.stage-field {
+  position: absolute;
+  inset: 0;
+  background: var(--field);
+  animation: wipe 0.28s var(--out) both;
+}
+
+.stage-field::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--ink);
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.stage[data-state='wrong'] .stage-field::after {
+  opacity: 1;
+}
+
+.court {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.stage-body {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  margin: 14px 0 0;
+}
+
+.stage-art {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.clue {
+  position: relative;
+  container-type: size;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  animation: enter 0.3s var(--snap) both;
+}
+
+.clue > .sticker {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+
+/* The colour layer and what it holds move in opposite directions: a clip that
+   the compositor can do on its own. */
+.scan {
+  position: relative;
+  width: min(100cqw, 100cqh * 442 / 512);
+  aspect-ratio: 442 / 512;
+}
+
+[data-type='shirt'] .scan {
+  width: min(100cqw, 100cqh * 442 / 472);
+  aspect-ratio: 442 / 472;
+}
+
+.scan > .sticker,
+.scan-hold > .sticker {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.scan-top,
+.scan-hold {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.scan-top {
+  overflow: hidden;
+  transform: translateY(calc((var(--p) - 1) * 90%));
+}
+
+.scan-hold {
+  transform: translateY(calc((1 - var(--p)) * 90%));
+}
+
+.scan-line {
+  position: absolute;
+  inset: 0 -100vw auto;
+  height: 100%;
+  border-bottom: 4px solid var(--type);
+  transform: translateY(calc((var(--p) - 1) * 90%));
+  opacity: 0.9;
+  pointer-events: none;
+}
+
+.stage:not([data-state='asking']) .scan-top,
+.stage:not([data-state='asking']) .scan-hold,
+.stage:not([data-state='asking']) .scan-line {
+  transform: translateY(0);
+  transition: transform 0.13s linear;
+}
+
+.stage:not([data-state='asking']) .scan-line {
+  opacity: 0;
+  transition: transform 0.13s linear, opacity 0.1s 0.1s;
+}
+
+.stage[data-state='right'] .clue {
+  animation: slap 0.42s var(--out) both;
+}
+
+.stage[data-state='wrong'] .clue {
+  animation: shake 0.36s linear both;
+}
+
+.burst {
+  position: absolute;
+  width: min(170%, 150vh);
+  aspect-ratio: 1;
+  animation: burst 0.55s var(--out) both;
+}
+
+.sticker-tag {
+  position: absolute;
+  top: 42%;
+  left: 8px;
+  padding: 6px 10px;
+  border-radius: 4px;
+  background: var(--ink);
+  color: var(--sun);
+  font-size: 14px;
+  font-weight: 800;
+  white-space: nowrap;
+  animation: tag 0.35s 0.12s var(--snap) both;
+}
+
+/* What the answer is worth right now, sliding down the right edge. */
+.meter {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateY(calc(10% + var(--p) * 90%));
+}
+
+.meter[data-fixed] {
+  transform: translateY(15px);
+}
+
+.price {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 66px;
+  padding: 6px 12px 5px;
+  transform: translateY(-50%);
+  background: var(--ink);
+  color: var(--cream);
+  font-size: 20px;
+  line-height: 1;
+  font-weight: 900;
+  font-stretch: 85%;
+  font-feature-settings: 'tnum';
+  text-align: right;
+}
+
+.stage[data-state='right'] .price {
+  color: var(--sun);
+  animation: bank 0.6s var(--out) both;
+}
+
+.stage[data-state='wrong'] .price {
+  display: none;
+}
+
+/* The big line: asks, then answers. */
+.stage-type {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: flex-end;
+  margin-top: -10px;
+  padding: 0 14px 14px;
+}
+
+.prompt {
+  color: var(--ask);
+}
+
+.name {
+  width: 100%;
+  transform-origin: 0 100%;
+  animation: stretch 0.26s var(--out) both;
+}
+
+.name-first {
+  display: inline-block;
+  margin-bottom: 10px;
+  padding: 6px 9px 5px;
+  background: var(--type);
+  color: var(--on-type);
+  font-size: 18px;
+  line-height: 1;
+  font-weight: 800;
+}
+
+/* ── Clues made of type and shapes ── */
+.pop {
+  animation: pop 0.3s var(--delay, 0s) var(--snap) both;
+}
+
+/* Clues without a scan line sit below the streak and the price. */
+.stage-art:not([data-type='face'], [data-type='shirt']) .clue:not(.landed) {
+  padding-top: 62px;
+}
+
+.path {
+  display: grid;
+  justify-content: center;
+}
+
+.path li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.emoji {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+.emoji span {
+  display: grid;
+  place-items: center;
+  width: min(28vw, 170px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 4px 6px 0 rgb(0 0 0 / 0.2);
+  font-size: min(15vw, 92px);
+  line-height: 1;
+}
+
+.emoji span:nth-child(odd) {
+  rotate: -5deg;
+}
+
+.emoji span:nth-child(even) {
+  rotate: 5deg;
+  translate: 0 -18px;
+}
+
+.number {
+  width: min(100%, 720px);
+  padding: 0 16px;
+}
+
+.number p {
+  max-width: 22ch;
+  margin-top: 22px;
+  font-size: clamp(20px, 6vw, 34px);
+  line-height: 1.12;
+  font-weight: 800;
+}
+
+/* ── Streak ── */
+.combo {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 3;
+  display: grid;
+  gap: 7px;
+  justify-items: start;
+}
+
+.combo b {
+  padding: 7px 9px 6px;
+  background: var(--ink);
+  color: var(--cream);
+  font-size: 24px;
+  line-height: 0.9;
+  font-weight: 900;
+  transform-origin: 0 0;
+  animation: bump 0.4s var(--snap) both;
+}
+
+.combo b small {
+  margin-right: 1px;
+  font-size: 0.7em;
+}
+
+.combo[data-level='2'] b { background: var(--cream); color: var(--ink); font-size: 30px; }
+.combo[data-level='3'] b { background: var(--sun); color: var(--ink); font-size: 36px; }
+.combo[data-level='4'] b { background: var(--tomato); color: var(--ink); font-size: 42px; }
+.combo[data-level='5'] b { background: var(--pink); color: var(--ink); font-size: 50px; }
+
+.pips {
+  display: flex;
+  gap: 3px;
+}
+
+.pips i {
+  width: 11px;
+  height: 11px;
+  background: rgb(23 18 15 / 0.25);
+  transition: background 0.15s;
+}
+
+.pips i[data-on] {
+  background: var(--ink);
+}
+
+.stage[data-state='wrong'] .pips i {
+  background: rgb(246 240 227 / 0.25);
+}
+
+.combo em {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  display: grid;
+  align-items: center;
+  height: calc(100% - 18px);
+  padding: 2px 14px 0 10px;
+  background: var(--ink);
+  color: var(--sun);
+  font-size: 21px;
+  line-height: 1;
+  font-weight: 900;
+  font-style: normal;
+  white-space: nowrap;
+  animation: strip 1.4s both;
+}
+
+/* ── Answers ── */
+.answers {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 8px 8px calc(8px + env(safe-area-inset-bottom, 0px));
+}
+
+.answers[data-columns='4'] {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.answer {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 8px;
+  height: clamp(66px, 11.4dvh, 96px);
+  padding: 0 13px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: var(--cream);
+  text-align: left;
+  animation: tile 0.2s var(--out) both;
+}
+
+.answer:nth-child(2) { animation-delay: 0.02s; }
+.answer:nth-child(3) { animation-delay: 0.04s; }
+.answer:nth-child(4) { animation-delay: 0.06s; }
+
+.answer small {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 13px;
+  line-height: 1;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.answer kbd {
+  display: none;
+}
+
+.answer .icon {
+  position: absolute;
+  top: 7px;
+  right: 8px;
+}
+
+.answer[data-state='right'] {
+  background: var(--green);
+  color: #fff;
+  animation: hit 0.3s var(--snap) both;
+}
+
+.answer[data-state='wrong'] {
+  background: var(--tomato);
+  animation: shake 0.3s linear both;
+}
+
+.answer[data-state='rest'] {
+  background: var(--ink-2);
+  color: rgb(246 240 227 / 0.4);
+  animation: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .answer[data-state='open']:hover {
+    background: var(--sun);
+  }
+
+  .answer kbd {
+    position: absolute;
+    top: 9px;
+    right: 12px;
+    display: block;
+    font: inherit;
+    font-size: 13px;
+    line-height: 1;
+    opacity: 0.45;
+  }
+
+  .answer[data-state='right'] kbd,
+  .answer[data-state='wrong'] kbd {
+    display: none;
+  }
+}
+
+/* ── Before, between, after ── */
+.intro {
+  justify-content: center;
+  background: var(--sun);
+  color: var(--ink);
+}
+
+.intro-type {
+  display: grid;
+  gap: 18px;
+  justify-content: center;
+}
+
+.intro-type .fit {
+  animation: stretch 0.34s var(--out) both;
+  transform-origin: 0 100%;
+}
+
+.intro-type .fit + .fit {
+  animation-delay: 0.16s;
+}
+
+.curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  padding: 24px;
+  background: rgb(23 18 15 / 0.94);
+  color: var(--cream);
+}
+
+.curtain h2 {
+  font-size: 56px;
+  line-height: 0.9;
+  font-weight: 900;
+}
+
+.curtain p {
+  max-width: 34ch;
+  font-size: 18px;
+}
+
+.curtain .slab {
+  margin-top: 8px;
+  max-width: 420px;
+}
+
+.time-up {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+
+.time-up b {
+  padding: 18px 30px 14px;
+  background: var(--tomato);
+  color: var(--ink);
+  font-size: min(23vw, 200px);
+  line-height: 0.8;
+  font-weight: 900;
+  font-stretch: 120%;
+  animation: land 0.4s var(--out) both;
+}
+
+/* ── Motion ── */
+@keyframes wipe { from { transform: translateX(104%) skewX(-14deg); } }
+@keyframes enter { from { transform: translateY(22%) rotate(4deg) scale(0.9); opacity: 0; } }
+@keyframes slap {
+  0% { transform: scale(1); }
+  22% { transform: scale(1.16) rotate(4deg); }
+  48% { transform: scale(0.97) rotate(-3.5deg); }
+  100% { transform: scale(1) rotate(-2.5deg); }
+}
+@keyframes shake {
+  20% { transform: translateX(-9px) rotate(-1deg); }
+  40% { transform: translateX(8px) rotate(1deg); }
+  60% { transform: translateX(-6px); }
+  80% { transform: translateX(4px); }
+}
+@keyframes burst { from { transform: scale(0.35); opacity: 0.9; } to { transform: scale(1.1); opacity: 0; } }
+@keyframes stretch { from { transform: scaleX(0.35); opacity: 0.4; } }
+@keyframes pop { from { transform: scale(0); opacity: 0; } }
+@keyframes tag { from { transform: scale(0) rotate(-20deg); } to { transform: rotate(-7deg); } }
+@keyframes bump { from { transform: scale(1.7) rotate(-8deg); } }
+@keyframes tile { from { transform: translateY(14px); opacity: 0; } }
+@keyframes hit { 30% { transform: scale(1.05); } }
+@keyframes drop { from { transform: translateY(-24px); opacity: 0; } 70% { opacity: 1; } to { opacity: 0; } }
+@keyframes land { from { transform: scale(2.4) rotate(-10deg); opacity: 0; } to { transform: rotate(-4deg); } }
+@keyframes strip {
+  0% { clip-path: inset(0 100% 0 0); }
+  14%, 82% { clip-path: inset(0); }
+  100% { clip-path: inset(0 100% 0 0); }
+}
+@keyframes bank {
+  35% { transform: translateY(-50%) scale(1.5); }
+  70% { transform: translateY(-50%) scale(1.35); opacity: 1; }
+  100% { transform: translateY(-260%) scale(1); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .play *,
+  .play *::before,
+  .play *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .burst {
+    display: none;
+  }
+
+  .play .pop {
+    animation-delay: var(--delay, 0s) !important;
+  }
+}

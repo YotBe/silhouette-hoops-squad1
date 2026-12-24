@@ -13,6 +13,16 @@ export default defineConfig(({ mode }) => ({
     },
   },
   plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
+  // Two games, two pages: they share no styles, title or link preview.
+  build: {
+    rollupOptions: {
+      input: {
+        main: path.resolve(__dirname, "index.html"),
+        classic: path.resolve(__dirname, "classic.html"),
+      },
+      output: { manualChunks: { react: ["react", "react-dom"] } },
+    },
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

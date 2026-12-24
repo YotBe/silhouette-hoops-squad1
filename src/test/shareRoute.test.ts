@@ -49,7 +49,7 @@ describe('buildAppTarget', () => {
   });
 
   it('drops empty parts', () => {
-    expect(buildAppTarget('daily', '', '')).toBe('/?k=daily');
+    expect(buildAppTarget('daily', '', '')).toBe('/classic?k=daily');
   });
 });
 

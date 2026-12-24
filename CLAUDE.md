@@ -1,7 +1,12 @@
 # Project: Silhouette Hoops Squad
 
 ## Project Context
-Silhouette Hoops Squad is a web-based NBA player guessing game where users identify players from silhouettes across different eras. The experience is optimized for quick, addictive rounds on mobile, with support for solo play and real-time multiplayer party modes.
+Two player-guessing games share this repo:
+
+- **FACELESS** (`index.html`, `src/main.tsx`, `src/features/faceless/`) is the front page: NBA and football players drawn without faces, 60-second runs, a daily, and duels that fit in a link.
+- **WHO IS IT?** (`classic.html`, `src/classic.tsx`, `src/App.tsx` and the rest of `src/`) is the first game, served at `/classic`: NBA silhouettes and clips, with real-time multiplayer party modes.
+
+They share no styles and build into separate bundles. Keep it that way. The experience is optimized for quick, addictive rounds on mobile.
 
 Primary goals:
 - Deliver fast, low-friction rounds (ideal for 30–120 second sessions).
@@ -9,9 +14,9 @@ Primary goals:
 - Encourage replayability via era variety, streaks, and stats tracking.
 
 ## Tech Stack
-- Frontend: React (hooks-based, SPA or Next.js app router if applicable).
-- Backend/Database: Supabase (Postgres, Auth, Realtime, Storage).
-- Deployment/Hosting: Vercel (preview environments for branches, edge functions if used).
+- Frontend: React 18 + TypeScript, built with Vite as two pages. FACELESS uses plain CSS and no UI library; the first game uses Tailwind and shadcn.
+- Backend/Database: none for FACELESS. Supabase (Postgres, Realtime) for the first game.
+- Deployment/Hosting: Vercel (preview environments for branches). `api/s.ts` and `api/b.ts` are Node functions that write link previews.
 
 If the actual stack differs in this repo, update this section first.
 
@@ -30,6 +35,13 @@ If the actual stack differs in this repo, update this section first.
   - `features/ui/` (buttons, layout, responsive containers)
   - `lib/` (utility functions, Supabase client, shared config)
 - Keep components small and focused. If a component exceeds ~200 lines or handles multiple responsibilities (rendering, game logic, networking), extract subcomponents or hooks.
+
+### FACELESS
+- `game/` holds the rules as pure functions and reducers. It never reads the clock or the DOM: time comes in as `now`. Tuning numbers live in `game/config.ts` only.
+- A seed must always deal the same questions, or duels and dailies stop being fair. Use `game/rng.ts`, never `Math.random()`, for anything that affects a run.
+- Bump `VERSION` in `game/duel.ts` when the link format or the scoring changes. Old links hold answers, not scores.
+- Players are data (`data/`), drawn by `art/`. No photos, crests, sponsors or faces.
+- Type is fitted by calculation (`ui/fit.ts`), not by measuring the DOM, so it is right on the first frame.
 
 ### State Management
 - Prefer local `useState` / `useReducer` for UI-specific state.
