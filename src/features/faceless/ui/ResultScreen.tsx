@@ -10,6 +10,7 @@ import { Court } from './Court';
 import { FitLine } from './FitText';
 import { ShareIcon } from './Icons';
 import { Sticker } from './Sticker';
+import { Rain } from './Rain';
 import { fieldForRating, rowItems, starOf } from './resultParts';
 import { StickerRow } from './StickerRow';
 
@@ -46,6 +47,7 @@ export function ResultScreen({ run, onAgain, onChallenge, onShareCard, onHome, o
   const next = nextVerdict(score);
   const star = useMemo(() => starOf(run), [run]);
   const items = useMemo(() => rowItems(run), [run]);
+  const named = useMemo(() => [...new Set(run.played.filter(p => p.result.right).map(p => p.question.player.id))], [run]);
 
   useEffect(() => {
     if (isBest) sfx.best();
@@ -119,6 +121,7 @@ export function ResultScreen({ run, onAgain, onChallenge, onShareCard, onHome, o
           </button>
         </div>
       </footer>
+      {isBest && <Rain ids={named} />}
     </main>
   );
 }

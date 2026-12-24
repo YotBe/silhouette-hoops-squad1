@@ -111,7 +111,7 @@ export const NBA = definePlayers('nba', [
     { also: 'sixers:32', path: 'sixers suns rockets', emoji: '🚫💍🎙️',
       wear: { 'suns:34': { kit: KIT.sunsPurple }, 'sixers:34': { look: { hair: 'fade' } }, 'rockets:4': { kit: KIT.rockets90 } },
       fact: 'The shortest player ever to lead the NBA in rebounds.' }],
-  ['yao', 'Yao', 'Ming', 1, 2000, 'C', '🇨🇳',
+  ['yao', '', 'Yao Ming', 1, 2000, 'C', '🇨🇳',
     { skin: 's2', hair: 'short', face: 'long', build: 'big' },
     'rockets:11',
     { emoji: '🗼🇨🇳🚀', stat: ['7\'6"', 'the tallest All-Star ever.'], fact: "Blocked Shaq's first shots the night they met." }],

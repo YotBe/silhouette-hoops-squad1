@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useRef } from 'react';
+import { type CSSProperties, type ReactNode, useRef, useState } from 'react';
 import { INK, onField } from '../art/field';
 import { fullName } from '../data';
 import { formatScore } from '../game/format';
@@ -32,6 +32,14 @@ interface Props {
   children?: ReactNode;
 }
 
+/** What a new field wipes over: the colour that was showing before it. */
+function useUnderlay(turn: number, showing: string): string {
+  const [seen, setSeen] = useState({ turn, showing, under: showing });
+  if (seen.turn !== turn) setSeen({ turn, showing, under: seen.showing });
+  else if (seen.showing !== showing) setSeen({ ...seen, showing });
+  return seen.under;
+}
+
 /** The colour field a question plays out on. Shared by blitz and daily. */
 export function Stage({ question, turn, field, state, askedAt, revealMs, pointsAt, earned = 0, tag, onTap, children }: Props) {
   const root = useRef<HTMLElement>(null);
@@ -39,7 +47,9 @@ export function Stage({ question, turn, field, state, askedAt, revealMs, pointsA
   const [body, box] = useBox<HTMLDivElement>();
   const asking = state === 'asking';
   const { player, type, shirt } = question;
-  const colors = onField(state === 'wrong' ? INK : field);
+  const showing = state === 'wrong' ? INK : field;
+  const colors = onField(showing);
+  const under = useUnderlay(turn, showing);
 
   useFrame(asking, now => {
     const elapsed = Math.max(0, now - askedAt);
@@ -52,7 +62,13 @@ export function Stage({ question, turn, field, state, askedAt, revealMs, pointsA
   const lineMax = Math.min(104, Math.max(56, box.h * 0.26));
 
   return (
-    <section ref={root} className="stage" data-state={state} style={{ '--field': field, '--type': colors.type, '--on-type': colors.onType, '--tone': colors.tone, '--ask': colors.ask } as CSSProperties} onPointerDown={onTap}>
+    <section
+      ref={root}
+      className="stage"
+      data-state={state}
+      style={{ '--under': under, '--field': field, '--type': colors.type, '--on-type': colors.onType, '--tone': colors.tone, '--ask': colors.ask } as CSSProperties}
+      onPointerDown={onTap}
+    >
       <div key={`field-${turn}`} className="stage-field">
         <Court sport={player.sport} />
       </div>

@@ -4,7 +4,7 @@ import { multiplier } from '../game/scoring';
 const HEAT = ['', '', 'Heating up', 'On fire', 'Unguardable', 'Generational'];
 
 /** True for the answer that just raised the multiplier. */
-const steppedUp = (streak: number): boolean => multiplier(streak) > multiplier(streak - 1);
+const steppedUp = (streak: number): boolean => streak > 0 && multiplier(streak) > multiplier(streak - 1);
 
 /** The multiplier, how close the next one is, and a shout when it goes up. */
 export function Combo({ streak }: { streak: number }) {

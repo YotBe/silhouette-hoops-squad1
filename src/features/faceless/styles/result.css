@@ -1,5 +1,6 @@
 .result,
 .duel {
+  position: relative;
   display: grid;
   grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
   height: 100dvh;
@@ -158,6 +159,21 @@
 .row-item[data-tag='foil'] { background: linear-gradient(120deg, #ffb3e2, #b8f0ff, #fff3a6, #c9b8ff); }
 .row-item[data-tag='gold'] { background: linear-gradient(120deg, #ffdf70, #c98a12, #ffe9a0); }
 .row-item[data-tag='gold'] span { background: var(--sun); color: var(--ink); }
+
+.rain {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.rain img {
+  position: absolute;
+  top: 0;
+  height: auto;
+  animation: rain 2s cubic-bezier(0.45, 0.05, 0.8, 0.6) both;
+}
 
 /* ── Actions ── */
 .result-actions {
@@ -625,6 +641,7 @@
 }
 
 @keyframes lineup-in { from { transform: translateY(100%); } }
+@keyframes rain { from { transform: translateY(-140%); } to { transform: translateY(112dvh) rotate(var(--spin)); } }
 @keyframes star-in { from { transform: translateX(60%) rotate(16deg); } to { transform: rotate(3deg); } }
 @keyframes tag-in { from { transform: scale(0) rotate(-8deg); } }
 @keyframes grow { from { transform: scaleX(0); } }
@@ -633,6 +650,10 @@
 @keyframes fade { from { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
+  .rain {
+    display: none;
+  }
+
   .result *,
   .duel *,
   .sheet,
