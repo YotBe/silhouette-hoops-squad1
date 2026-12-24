@@ -6,12 +6,16 @@
 let ctx: AudioContext | null = null;
 let out: AudioNode | null = null;
 let enabled = true;
+let wokenAt = -Infinity;
 
 export function setSoundEnabled(on: boolean): void {
   enabled = on;
 }
 
-/** Browsers only allow sound after a tap. Safe to call on every tap. */
+/**
+ * Browsers only allow sound after a tap, and iPhones go by the finger lifting,
+ * not landing. Safe to call on every event of every tap.
+ */
 export function unlockSound(): void {
   if (!enabled) return;
   try {
@@ -25,7 +29,10 @@ export function unlockSound(): void {
       master.connect(limiter).connect(ctx.destination);
       out = master;
     }
-    if (ctx.state === 'suspended') void ctx.resume();
+    if (ctx.state !== 'running') {
+      wokenAt = performance.now();
+      ctx.resume().catch(() => undefined);
+    }
   } catch {
     ctx = null;
   }
@@ -116,8 +123,11 @@ const crowd = (): void => {
   noise({ attack: 0.3, dur: 0.8, freq: 1250, q: 0.7, gain: 0.1 });
 };
 
+/** Waking up takes a moment. A context that stays asleep would save up its sounds and play them all at once. */
+const awake = (): boolean => ctx?.state === 'running' || performance.now() - wokenAt < 300;
+
 const play = (sound: () => void) => (): void => {
-  if (enabled && ctx) sound();
+  if (enabled && ctx && awake()) sound();
 };
 
 export const sfx = {

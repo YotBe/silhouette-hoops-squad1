@@ -58,7 +58,11 @@ export default function FacelessApp() {
     setScreen({ name: 'home' });
     if (window.location.search) window.history.replaceState(null, '', window.location.pathname.replace(/\/b$/, '/'));
   }, []);
-  useBackButton(screen.name !== 'home', goHome);
+  useBackButton(screen.name !== 'home', () => {
+    if (!overlay) goHome();
+    setOverlay(null);
+    return !!overlay;
+  });
 
   const openSticker = useCallback((id: string) => setOverlay({ name: 'sticker', id }), []);
   const close = useCallback(() => setOverlay(null), []);
@@ -96,7 +100,7 @@ export default function FacelessApp() {
     });
 
   return (
-    <div className="faceless" onPointerDownCapture={unlockSound} onKeyDownCapture={unlockSound}>
+    <div className="faceless" onPointerDownCapture={unlockSound} onTouchEndCapture={unlockSound} onClickCapture={unlockSound} onKeyDownCapture={unlockSound}>
       {screen.name === 'home' && (
         <HomeScreen
           progress={progress}

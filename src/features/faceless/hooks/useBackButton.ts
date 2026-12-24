@@ -2,17 +2,23 @@ import { useEffect, useRef } from 'react';
 
 const MARK = 'faceless';
 
-/** While `away` from home, the phone's back button returns home instead of leaving. */
-export function useBackButton(away: boolean, goHome: () => void): void {
-  const latest = useRef(goHome);
+/**
+ * While `away` from home, the phone's back button calls `onBack` instead of
+ * leaving the game. Return true if there is still something to go back from.
+ */
+export function useBackButton(away: boolean, onBack: () => boolean): void {
+  const latest = useRef(onBack);
   useEffect(() => {
-    latest.current = goHome;
+    latest.current = onBack;
   });
   useEffect(() => {
     if (!away) return;
-    const onPop = () => latest.current();
+    const mark = () => window.history.pushState(MARK, '');
+    const onPop = () => {
+      if (latest.current()) mark();
+    };
     try {
-      window.history.pushState(MARK, '');
+      mark();
     } catch {
       return; // Sandboxed frames.
     }
